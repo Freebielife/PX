@@ -862,6 +862,7 @@ function ranks(){
  more.textContent=holdersExpanded?(lang==="ru"?"⌃ Свернуть до 10":"⌃ Show top 10"):(lang==="ru"?"⌄ Показать топ 20":"⌄ Show top 20");
  more.onclick=()=>{holdersExpanded=!holdersExpanded;ranks()};
  if(!data.length)$("rank").append(el("p",(source&&!(snapshot.errors||[]).includes(isHolder||isService?"holders":"trades"))?t("none"):t("no"),"empty"));
+ if(!isHolder&&!isService&&source&&source.since>source.asOf-sellerDays*day)$("rank").prepend(el("p",coverage(source,source.asOf-sellerDays*day),"empty"));
 }
 
 /* Self-contained brand marks: real Not Pixel art and inline vector / letter marks.
@@ -1110,6 +1111,7 @@ function renderSyncStatus(){
  $('syncStatus').className=failed||warning?'syncWarning':'';
  let detail=loading||failed?fresh:minutes>=60?(ru?'Данные обновляются с задержкой.':'Data refresh is delayed.'):(missingSections||(snapshot.errors||[]).length>0)?(ru?'Некоторые разделы пока не проиндексированы.':'Some sections have not been indexed yet.'):(ru?'Автопроверка каждые 5 минут':'Checks every 5 minutes');
  if(failed) detail+=' · '+(ru?'Показана сохранённая копия. Повторим проверку автоматически.':'Showing the saved copy. We will retry automatically.');
+ if(snapshot._offlineSeed) detail+=' · '+(ru?'Встроенная история сокращена; полный архив загружается онлайн.':'Embedded history is shortened; full archive loads online.');
  if(syncState.checkedAt&&!loading&&!failed) detail+=' · '+(ru?'Проверено в ':'Checked at ')+new Date(syncState.checkedAt).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'});
  $('syncDetail').textContent=detail;
  $('syncStatus').title=asOf?stamp(asOf):'';

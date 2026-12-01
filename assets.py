@@ -2,6 +2,7 @@
 import json
 import re
 import time
+from email.utils import parsedate_to_datetime
 from decimal import Decimal
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -28,7 +29,21 @@ def fetch(path, attempts=3, *, api=API):
                 raise
             if attempt + 1 == attempts:
                 raise
-            time.sleep(2 ** (attempt + 1))
+            delay = 2 ** (attempt + 1)
+            if isinstance(error, HTTPError) and error.code == 429:
+                retry = error.headers.get("Retry-After") if error.headers else None
+                try:
+                    delay = max(delay, float(retry))
+                except (TypeError, ValueError):
+                    if retry:
+                        try:
+                            delay = max(delay, parsedate_to_datetime(retry).timestamp() - time.time())
+                        except (TypeError, ValueError, OverflowError):
+                            pass
+                delay = max(delay, 15 * (attempt + 1))
+                if delay > 120:
+                    raise  # Honor a long cooldown by deferring to the next run.
+            time.sleep(delay)
 
 
 def raw_address(value):
